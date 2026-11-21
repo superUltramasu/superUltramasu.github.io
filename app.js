@@ -2037,10 +2037,24 @@ function optionFilterKeys(option) {
   return [...new Set(keys)];
 }
 
+function normalizeJapaneseSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0x60));
+}
+
 function optionMatchesFilter(option, filterText) {
-  const query = filterText.trim().toLowerCase();
+  const query = String(filterText ?? "").trim().normalize("NFKC").toLowerCase();
   if (!query) return true;
-  return optionFilterKeys(option).some((key) => key.startsWith(query));
+  if (/^[a-z]+$/.test(query) || /^\d+$/.test(query)) {
+    return optionFilterKeys(option).some((key) => key.startsWith(query));
+  }
+
+  const normalizedQuery = normalizeJapaneseSearchText(query);
+  const normalizedOption = normalizeJapaneseSearchText(option);
+  const normalizedReading = normalizeJapaneseSearchText(optionReading(option));
+  return normalizedOption.includes(normalizedQuery) || normalizedReading.includes(normalizedQuery);
 }
 
 function optionMatchesAnyFilterTerm(option, filterText) {
