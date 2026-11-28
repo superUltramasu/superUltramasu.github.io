@@ -2540,6 +2540,7 @@ function selectSelfChosenMapTarget(selectedCode, selectedName) {
   setOptionsDisabled(false);
   feedbackEl.textContent = "選択した場所の答えを選んでください。";
   feedbackEl.className = "feedback";
+  answerFilterEl.focus();
 }
 
 function answerMapClick(selectedCode, selectedName, selectedPath) {
