@@ -1831,6 +1831,40 @@ function createQuestionMapSvg(question, selectedPref, selectedCodes = new Set(),
   return createCompositeMapSvg(sections, targetCodes, selectedPref, selectedCodes, mapOptions);
 }
 
+function appendLocalPlaceBoundaries(svg, topology, geometries) {
+  const boundaries = new Map();
+  geometries.forEach((geometry) => {
+    const name = localPlaceBaseName(geometry.properties?.name ?? "");
+    for (const arcIndex of geometry.arcs?.flat(Infinity) ?? []) {
+      const index = arcIndex < 0 ? ~arcIndex : arcIndex;
+      const boundary = boundaries.get(index);
+      if (boundary) {
+        boundary.shared = true;
+        boundary.betweenGroups ||= boundary.name !== name;
+      } else {
+        boundaries.set(index, { name, shared: false, betweenGroups: false });
+      }
+    }
+  });
+
+  const precision = topology?.transform ? 2 : 6;
+  const segments = [];
+  for (const [index, boundary] of boundaries) {
+    if (boundary.shared && !boundary.betweenGroups) continue;
+    const points = decodedArc(topology, index);
+    segments.push(points.map(([x, y], i) =>
+      `${i === 0 ? "M" : "L"}${x.toFixed(precision)},${y.toFixed(precision)}`
+    ).join(" "));
+  }
+
+  if (segments.length === 0) return;
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", segments.join(" "));
+  path.setAttribute("class", "local-place-group-boundary");
+  path.setAttribute("aria-hidden", "true");
+  svg.appendChild(path);
+}
+
 function createLocalPlaceMapSvg(question, selectedCodes = new Set(), options = {}) {
   const municipality = localPlaceDataForCode(question.localPlaceMunicipalityCode)
     ?? selectedLocalPlaceMunicipality();
@@ -1846,7 +1880,7 @@ function createLocalPlaceMapSvg(question, selectedCodes = new Set(), options = {
     }))
     .filter((item) => item.path);
 
-  return createMapSvg(
+  const svg = createMapSvg(
     mapItems,
     targetCodes,
     municipality?.name ?? "市区町村",
@@ -1854,6 +1888,8 @@ function createLocalPlaceMapSvg(question, selectedCodes = new Set(), options = {
     selectedCodes,
     options
   );
+  appendLocalPlaceBoundaries(svg, topology, geometries);
+  return svg;
 }
 
 function renderMapQuestion(question) {
@@ -2552,7 +2588,11 @@ function answerMapClick(selectedCode, selectedName, selectedPath) {
   const selectedText = selectedName ?? mapMunicipalityNameByCode(selectedCode);
 
   locked = true;
-  selectedPath.classList.add("map-click-selected");
+  const selectedPaths = quizMode === "localPlaceMapClick"
+    ? [...mapQuestionEl.querySelectorAll("path[data-code]")].filter((path) =>
+      path === selectedPath || (selectedName && path.dataset.name === selectedName))
+    : [selectedPath];
+  selectedPaths.forEach((path) => path.classList.add("map-click-selected"));
   recordMapAnswerResult(quizMode, selectedPrefectures()[0], currentQuestion.codes, correct);
 
   if (correct) {
@@ -2568,12 +2608,13 @@ function answerMapClick(selectedCode, selectedName, selectedPath) {
       correct: questionNameText,
       quizMode,
       selectedPrefectureName: selectedPrefectures()[0],
-      selectedCodes: [selectedCode],
+      selectedCodes: selectedPaths.map((path) => path.dataset.code),
       question: {
         name: currentQuestion.name,
         prefectures: [...currentQuestion.prefectures],
         image: currentQuestion.image,
-        codes: currentQuestion.codes
+        codes: currentQuestion.codes,
+        localPlaceMunicipalityCode: currentQuestion.localPlaceMunicipalityCode
       }
     });
   }
