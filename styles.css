@@ -505,8 +505,7 @@ select {
   transition: fill 120ms ease;
 }
 
-.map-clickable:hover,
-.map-clickable:focus {
+.map-clickable:not(.map-click-completed, .map-click-selected):is(:hover, :focus) {
   fill: #ffe75f;
   outline: none;
 }
@@ -523,8 +522,11 @@ select {
   fill: #1c36f2;
 }
 
-.map-click-completed {
+.map-click-completed:not(.map-click-selected) {
   fill: #d9dfdc;
+}
+
+.map-click-completed:not(.map-clickable) {
   cursor: default;
 }
 

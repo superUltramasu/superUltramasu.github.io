@@ -228,6 +228,7 @@ let selfSelectedMapQuestion = false;
 let selfSelectedMapCodes = new Set();
 let completedSelfSelectedTargetIds = new Set();
 let completedSelfSelectedMapCodes = new Set();
+let correctlySelectedMapCodes = new Set();
 let roadSelectionReady = false;
 let selectableRoadRoutes = [];
 let completedRoadRouteIds = new Set();
@@ -1539,6 +1540,7 @@ function mapPathClass(code, targetCodes, selectedCodes, resultMode, options = {}
     if (selectedCodes.has(code)) return "map-click-selected";
     if (options.selectableCodes && !options.selectableCodes.has(code)) return "map-area map-click-unavailable";
     if (options.disabledCodes?.has(code)) return "map-area map-click-completed";
+    if (options.completedCodes?.has(code)) return "map-area map-clickable map-click-completed";
     return "map-area map-clickable";
   }
   if (!resultMode) {
@@ -1903,17 +1905,19 @@ function renderMapQuestion(question) {
       onMapAnswer: selectSelfChosenMapTarget
     }
     : null;
+  const mapOptions = selfSelectionOptions ?? (isMapClickMode()
+    ? {
+      hideTarget: true,
+      clickable: true,
+      completedCodes: correctlySelectedMapCodes,
+      onMapAnswer: answerMapClick
+    }
+    : {});
   if (isLocalPlaceMapMode()) {
     mapQuestionEl.appendChild(createLocalPlaceMapSvg(
       question,
       selfSelectedMapCodes,
-      selfSelectionOptions ?? (isMapClickMode()
-        ? {
-          hideTarget: true,
-          clickable: true,
-          onMapAnswer: answerMapClick
-        }
-        : {})
+      mapOptions
     ));
     return;
   }
@@ -1921,13 +1925,7 @@ function renderMapQuestion(question) {
     question,
     selectedPrefectures()[0],
     selfSelectedMapCodes,
-    selfSelectionOptions ?? (isMapClickMode()
-      ? {
-        hideTarget: true,
-        clickable: true,
-        onMapAnswer: answerMapClick
-      }
-      : {})
+    mapOptions
   ));
 }
 
@@ -2592,7 +2590,14 @@ function answerMapClick(selectedCode, selectedName, selectedPath) {
     ? [...mapQuestionEl.querySelectorAll("path[data-code]")].filter((path) =>
       path === selectedPath || (selectedName && path.dataset.name === selectedName))
     : [selectedPath];
-  selectedPaths.forEach((path) => path.classList.add("map-click-selected"));
+  selectedPaths.forEach((path) => {
+    if (correct) {
+      correctlySelectedMapCodes.add(path.dataset.code);
+      path.classList.add("map-click-completed");
+    } else {
+      path.classList.add("map-click-selected");
+    }
+  });
   recordMapAnswerResult(quizMode, selectedPrefectures()[0], currentQuestion.codes, correct);
 
   if (correct) {
@@ -3316,6 +3321,7 @@ function startQuestionSet(questions, options = {}) {
   answered = 0;
   wrongAnswers = [];
   mapAnswerResults = [];
+  correctlySelectedMapCodes = new Set();
   selectedCorrectPrefectures = [];
   pendingPrefectureSelections = [];
   groupedSelectionMode = false;
