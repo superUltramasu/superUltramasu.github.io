@@ -477,10 +477,26 @@ select {
   vector-effect: non-scaling-stroke;
 }
 
+.local-place-boundary-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 12rem) 4.5rem;
+  justify-content: start;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+}
+
+.local-place-boundary-control input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
 .local-place-group-boundary {
   fill: none;
   stroke: #17211e;
-  stroke-width: 2.0px;
+  stroke-width: var(--local-place-boundary-width, 2px);
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }

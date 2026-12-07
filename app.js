@@ -195,6 +195,9 @@ const questionImagePairEl = document.querySelector("#questionImagePair");
 const diamondPairImageEl = document.querySelector("#diamondPairImage");
 const tomarePairImageEl = document.querySelector("#tomarePairImage");
 const mapQuestionEl = document.querySelector("#mapQuestion");
+const localPlaceBoundaryControlEl = document.querySelector("#localPlaceBoundaryControl");
+const localPlaceBoundaryWidthEl = document.querySelector("#localPlaceBoundaryWidth");
+const localPlaceBoundaryValueEl = document.querySelector("#localPlaceBoundaryValue");
 const answerFilterEl = document.querySelector("#answerFilter");
 const answerSubmitButtonEl = document.querySelector("#answerSubmitButton");
 const optionsWrapEl = document.querySelector(".options-wrap");
@@ -2659,6 +2662,7 @@ function nextQuestion(options = {}) {
   questionImageEl.classList.toggle("hidden", !isSingleImagePrefectureMode(quizMode));
   questionImagePairEl.classList.toggle("hidden", !isPairImageQuizMode(quizMode));
   mapQuestionEl.classList.toggle("hidden", !mapQuestionMode);
+  localPlaceBoundaryControlEl.classList.toggle("hidden", !isLocalPlaceMapMode(quizMode));
   optionsWrapEl.classList.toggle("hidden", isMapClickMode(quizMode));
   if (isPairImageQuizMode(quizMode)) {
     municipalityEl.textContent = "";
@@ -3655,6 +3659,12 @@ typeCheckboxes.forEach((checkbox) => {
 
 shinkansenDirectionRadios.forEach((radio) => {
   radio.addEventListener("change", updateQuestionCountOptions);
+});
+
+localPlaceBoundaryWidthEl.addEventListener("input", () => {
+  const width = localPlaceBoundaryWidthEl.value;
+  mapQuestionEl.style.setProperty("--local-place-boundary-width", `${width}px`);
+  localPlaceBoundaryValueEl.textContent = `${width} px`;
 });
 
 answerFilterEl.addEventListener("input", () => {

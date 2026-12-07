@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>自治体都道府県クイズ</title>
-    <link rel="stylesheet" href="./styles.css?v=correct-map-selection">
+    <link rel="stylesheet" href="./styles.css?v=local-place-boundary-width">
   </head>
   <body>
     <main class="app-shell">
@@ -124,6 +124,11 @@
                 <img id="diamondPairImage" class="question-image" src="" alt="左の問題画像">
                 <img id="tomarePairImage" class="question-image" src="" alt="右の問題画像">
               </div>
+              <div id="localPlaceBoundaryControl" class="local-place-boundary-control hidden">
+                <label for="localPlaceBoundaryWidth">境界線の太さ</label>
+                <input id="localPlaceBoundaryWidth" type="range" min="0.5" max="4" step="0.25" value="2">
+                <span id="localPlaceBoundaryValue" aria-hidden="true">2 px</span>
+              </div>
               <div id="mapQuestion" class="map-question hidden" aria-label="地図問題"></div>
               <p id="feedback" class="feedback" aria-live="polite"></p>
             </div>
@@ -217,6 +222,6 @@
     <script src="./public-university-data.js"></script>
     <script src="./private-university-data.js"></script>
     <script src="./municipality-readings.js"></script>
-    <script src="./app.js?v=correct-map-selection"></script>
+    <script src="./app.js?v=local-place-boundary-width"></script>
   </body>
 </html>
